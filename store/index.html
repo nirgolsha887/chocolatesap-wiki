@@ -226,8 +226,10 @@
 
   function say(text, err) { var s = $("status"); s.textContent = text; s.className = "status" + (err ? " err" : ""); }
 
+  // paths starting with "!" are not under the account (e.g. adding packages to a basket)
   function api(path, opts) {
-    return fetch(API + path, Object.assign({ headers: { "Content-Type": "application/json", "Accept": "application/json" } }, opts || {}))
+    var url = path.charAt(0) === "!" ? "https://headless.tebex.io/api" + path.slice(1) : API + path;
+    return fetch(url,Object.assign({ headers: { "Content-Type": "application/json", "Accept": "application/json" } }, opts || {}))
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.detail || j.title || ("Error " + r.status)); } return j; }); });
   }
 
@@ -328,7 +330,7 @@
   }
 
   function toCheckout(basket, pkg) {
-    return api("/baskets/" + basket + "/packages", { method: "POST", body: JSON.stringify({ package_id: pkg, quantity: 1 }) })
+    return api("!/baskets/" + basket + "/packages", { method: "POST", body: JSON.stringify({ package_id: pkg, quantity: 1 }) })
       .then(function () { return api("/baskets/" + basket); })
       .then(function (j) {
         var url = j.data && j.data.links && j.data.links.checkout;

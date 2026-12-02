@@ -8,7 +8,7 @@
 //        (lower case), so a Tebex package called "VIP+" gets the VIP+ card. "price" is only
 //        shown while the token is empty; once the token is set, prices come from Tebex.
 window.STORE = {
-  token: "",
+  token: "159a6-fc6fe42cc74c27d9b539566d3a23ea39ccd952d5",
   ranks: [
     { match: "vip", name: "VIP", colors: ["#E0A21B"], icon: "cookie", price: "€7.90",
       perks: ["[VIP] tag in chat and TAB", "Gold name", "15 items on Quick Buy (instead of 5)"] },
