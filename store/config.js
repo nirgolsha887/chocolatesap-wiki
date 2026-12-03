@@ -18,5 +18,15 @@ window.STORE = {
       perks: ["[Choco MVP] tag", "Name in gold and yellow, letter by letter", "40 items on Quick Buy", "Everything from VIP+"] },
     { match: "cocoa king", name: "Cocoa King", colors: ["#AA0000", "#FFAA00"], icon: "crown", price: "€29.99",
       perks: ["[Cocoa King] tag", "Name in red and gold, letter by letter", "60 items on Quick Buy", "Chocolate Blade and Chocolate Pick (soulbound)", "Everything from Choco MVP"] }
+  ],
+  // Gold Chocolate: one-time packages (Tebex category "Gold Chocolate"). The server gives it with
+  // "chocolate gold give {username} <amount>". It only buys dances/cosmetics, never gear or items.
+  chocolate: [
+    { match: "50 gold chocolate", name: "50 Gold", colors: ["#F4C542", "#FFE9A8"], icon: "cookie", price: "$2.99",
+      perks: ["50 Gold Chocolate", "Spend it on dances in the Dance Shop"] },
+    { match: "150 gold chocolate", name: "150 Gold", colors: ["#F4C542", "#FFE9A8"], icon: "bar", price: "$7.99",
+      perks: ["150 Gold Chocolate", "Spend it on dances in the Dance Shop", "Best for a few dances"] },
+    { match: "400 gold chocolate", name: "400 Gold", colors: ["#F4C542", "#FFE9A8"], icon: "crown", price: "$17.99",
+      perks: ["400 Gold Chocolate", "Spend it on dances in the Dance Shop", "The best value"] }
   ]
 };

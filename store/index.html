@@ -85,6 +85,7 @@
   .btn:focus-visible, nav.top a:focus-visible, input:focus-visible { outline: 3px solid var(--wrapper); outline-offset: 2px; }
 
   .note { color: var(--muted); font-size: 14px; max-width: 75ch; }
+  .shop-title { font-family: var(--display); font-weight: 400; font-size: 34px; margin: 28px 0 0; }
   .status { min-height: 1.5em; font-weight: 700; }
   .status.err { color: var(--no); }
 
@@ -112,7 +113,7 @@
       <img src="../icon.png" alt="">
       <div>
         <h1>Chocolate<span class="sap">SMP</span> Store</h1>
-        <p>Ranks for chocolatesap.minekeep.gg</p>
+        <p>Ranks and Gold Chocolate for chocolatesap.minekeep.gg</p>
       </div>
     </div>
     <nav class="top" aria-label="Site"><a href="../">Home</a><a href="../wiki/">Wiki</a><a href="../wiki/#vip">Rank perks</a></nav>
@@ -170,6 +171,11 @@
   <section class="ranks" id="ranks" aria-label="Ranks"></section>
   <p class="status" id="status" role="status"></p>
 
+  <h2 class="shop-title" id="goldTitle">Gold Chocolate</h2>
+  <p class="note">Gold Chocolate is a separate wallet for <strong>dances and cosmetics</strong> in the Dance Shop. It can't buy gear, weapons or items,
+    so it gives no advantage in the game. You pay once, and it's added in-game within a few minutes (the next time you're online).</p>
+  <section class="ranks" id="gold" aria-labelledby="goldTitle"></section>
+
   <p class="note">Ranks are monthly subscriptions: tags, name colors, more Quick Buy space and, for Cocoa King, exclusive gear.
     Payment happens on Tebex's secure checkout page (PayPal, cards and more), and the rank is given in-game automatically within a few minutes.</p>
 </main>
@@ -199,7 +205,8 @@
     cake: '<path d="M10 30h44v22H10z" fill="#7B4222" stroke="#1C0E12" stroke-width="5" stroke-linejoin="round"/><path d="M10 30c4 6 8 6 11 0 3 6 8 6 11 0 3 6 8 6 11 0 3 6 7 6 11 0v-4H10z" fill="#FFF3D6" stroke="#1C0E12" stroke-width="4" stroke-linejoin="round"/><path d="M32 12v12" stroke="#1C0E12" stroke-width="5"/><circle cx="32" cy="10" r="4" fill="#F4C542" stroke="#1C0E12" stroke-width="3"/>',
     crown: '<path d="M8 50l4-30 12 12 8-18 8 18 12-12 4 30z" fill="#F4C542" stroke="#1C0E12" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="40" r="5" fill="#D62B2B" stroke="#1C0E12" stroke-width="3"/>'
   };
-  var ranks = (S.ranks || []).map(function (r) { return Object.assign({ ident: null, priceText: r.price }, r); });
+  var ranks = (S.ranks || []).map(function (r) { return Object.assign({ ident: null, priceText: r.price, per: "/ month", group: "ranks" }, r); })
+    .concat((S.chocolate || []).map(function (r) { return Object.assign({ ident: null, priceText: r.price, per: "one time", group: "gold" }, r); }));
   var chosen = null;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -214,14 +221,17 @@
   }
 
   function render() {
-    $("ranks").innerHTML = ranks.map(function (r, i) {
+    ["ranks", "gold"].forEach(function (g) {
+      $(g).innerHTML = ranks.map(function (r, i) {
+      if (r.group !== g) { return ""; }
       return '<article class="rank">' +
         '<svg viewBox="0 0 64 64" aria-hidden="true">' + (ICONS[r.icon] || ICONS.cookie) + "</svg>" +
         '<div class="rname">' + lettered(r.name, r.colors) + "</div>" +
-        '<div class="price">' + r.priceText + " <small>/ month</small></div>" +
+        '<div class="price">' + r.priceText + " <small>" + r.per + "</small></div>" +
         "<ul>" + r.perks.map(function (p) { return "<li>" + p + "</li>"; }).join("") + "</ul>" +
         '<button class="btn buy" type="button" data-i="' + i + '">Buy ' + r.name + "</button></article>";
-    }).join("");
+      }).join("");
+    });
   }
 
   function say(text, err) { var s = $("status"); s.textContent = text; s.className = "status" + (err ? " err" : ""); }
@@ -349,7 +359,7 @@
       toCheckout(saved.basket, saved.pkg).catch(function (e) { say("Something went wrong: " + e.message, true); });
     }
   } else if (q.get("thanks")) {
-    say("Thank you! Your rank will appear in-game within a few minutes. 🍫");
+    say("Thank you! It will appear in-game within a few minutes. 🍫");
   }
 
   loadMe();
@@ -367,7 +377,7 @@
       setTimeout(function () { b.textContent = "Copy"; }, 2000);
     });
   });
-  $("ranks").addEventListener("click", function (e) { var b = e.target.closest(".buy"); if (b) { open(+b.dataset.i); } });
+  ["ranks", "gold"].forEach(function (g) { $(g).addEventListener("click", function (e) { var b = e.target.closest(".buy"); if (b) { open(+b.dataset.i); } }); });
   $("confirm").addEventListener("click", confirm);
   $("cancel").addEventListener("click", close);
   $("sheet").addEventListener("click", function (e) { if (e.target === this) { close(); } });
