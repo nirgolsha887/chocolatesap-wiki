@@ -19,7 +19,7 @@ window.KNOWN_NAMES = ("4CVIT 56ms 5UP Alex alexby11 Ali_A Amy Ant Antfrost Antoi
   "LEOWOOK Lewis Logdotzip logicalgeekboy LoverFella lowk3y_ Ludwig luzu Maizen malena010102 " +
   "ManePear Mangel Manu Mapicc Marc_IRL markiplier mDiyo Mefs Mikey MinecraftChick " +
   "Minikloon MinuteTech Mogswamp MooseCraft MrBeAsT MrBeast6000 MrBeastGaming Mumbo MumboJumbo Mysticat " +
-  "MythicalSausage Nico nicovald Nihachu Nilesy Notch Nullzee Omgcraft Oxidiot Pahimar " +
+  "MythicalSausage Nico nicovald Nihachu Nilesy Nir_wewking Notch Nullzee Omgcraft Oxidiot Pahimar " +
   "Palikka Paluten Panda4994 Parrot ParrotX2 PaT PearlescentMoon PeteZahHutt PEWDIEPIE Ph1LzA " +
   "Phoenix_SC PhoenixSC Pixlriffs Plancke PlanetLord pokimane Ponk popularmmos Preston PrestonPlayz " +
   "PrinceZam Punz Purpled Quackity raddles Ranboo RaysWorks Refraction Reignex rekrap2 " +
