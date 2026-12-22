@@ -8,7 +8,7 @@
 //        (lower case), so a Tebex package called "VIP+" gets the VIP+ card. "price" is only
 //        shown while the token is empty; once the token is set, prices come from Tebex.
 window.STORE = {
-  token: "159a6-fc6fe42cc74c27d9b539566d3a23ea39ccd952d5",
+  token: "15mwz-3e539de5eb3580c5abf8bdfd7345c7f98837e5d4",
   ranks: [
     { match: "vip", name: "VIP", colors: ["#E0A21B"], icon: "cookie", price: "€7.90",
       perks: ["[VIP] tag in chat and TAB", "Gold name", "15 items on Quick Buy (instead of 5)"] },
@@ -19,14 +19,15 @@ window.STORE = {
     { match: "cocoa king", name: "Cocoa King", colors: ["#AA0000", "#FFAA00"], icon: "crown", price: "€29.99",
       perks: ["[Cocoa King] tag", "Name in red and gold, letter by letter", "60 items on Quick Buy", "Chocolate Blade and Chocolate Pick (soulbound)", "Everything from Choco MVP"] }
   ],
-  // Gold Chocolate: one-time packages (Tebex category "Gold Chocolate"). The server gives it with
-  // "chocolate gold give {username} <amount>". It only buys dances/cosmetics, never gear or items.
+  // Chocolate: one-time packages. "match" is the Tebex package name without the word "gold", so
+  // "50 Chocolate" and "50 Chocolate" both work. The server gives it with
+  // "chocolate gold give {username} <amount>" (a separate wallet): it only buys dances/cosmetics, never gear or items.
   chocolate: [
-    { match: "50 gold chocolate", name: "50 Gold", colors: ["#F4C542", "#FFE9A8"], icon: "cookie", price: "$2.99",
-      perks: ["50 Gold Chocolate", "Spend it on dances in the Dance Shop"] },
-    { match: "150 gold chocolate", name: "150 Gold", colors: ["#F4C542", "#FFE9A8"], icon: "bar", price: "$7.99",
-      perks: ["150 Gold Chocolate", "Spend it on dances in the Dance Shop", "Best for a few dances"] },
-    { match: "400 gold chocolate", name: "400 Gold", colors: ["#F4C542", "#FFE9A8"], icon: "crown", price: "$17.99",
-      perks: ["400 Gold Chocolate", "Spend it on dances in the Dance Shop", "The best value"] }
+    { match: "50 chocolate", name: "50 Chocolate", colors: ["#F4C542", "#FFE9A8"], icon: "cookie", price: "$2.99",
+      perks: ["50 Chocolate", "Spend it on dances in the Dance Shop"] },
+    { match: "150 chocolate", name: "150 Chocolate", colors: ["#F4C542", "#FFE9A8"], icon: "bar", price: "$7.99",
+      perks: ["150 Chocolate", "Spend it on dances in the Dance Shop", "Best for a few dances"] },
+    { match: "400 chocolate", name: "400 Chocolate", colors: ["#F4C542", "#FFE9A8"], icon: "crown", price: "$17.99",
+      perks: ["400 Chocolate", "Spend it on dances in the Dance Shop", "The best value"] }
   ]
 };

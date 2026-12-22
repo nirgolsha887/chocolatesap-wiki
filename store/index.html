@@ -7,6 +7,11 @@
 <meta name="description" content="Ranks for the ChocolateSMP Minecraft server. Ranks and perks, paid securely through Tebex.">
 <link rel="icon" type="image/png" href="../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- open the connections to Tebex early, so getting to the payment page waits less (most of all on phones) -->
+<link rel="preconnect" href="https://headless.tebex.io" crossorigin>
+<link rel="preconnect" href="https://pay.tebex.io">
+<link rel="preconnect" href="https://checkout.tebex.io" crossorigin>
+<link rel="preconnect" href="https://playerdb.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
 <style>
   /* Layout: wrapper-striped header band, a name field, then four rank "bars" in a grid; a confirm sheet over everything. */
@@ -98,11 +103,33 @@
   .ok { background: var(--ok); color: var(--ok-ink); }
   .no { background: var(--no); color: var(--no-ink); }
   .ok:hover, .no:hover { filter: brightness(1.08); }
-  .ok[disabled] { opacity: .6; cursor: progress; }
+  .ok[disabled], .gold-btn[disabled] { opacity: .6; cursor: progress; }
+  .gold-btn { background: var(--gold); color: #1C0E12; }
+  .gold-btn:hover { filter: brightness(1.06); }
+  .card .x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--outline);
+    background: var(--bg); color: var(--ink); font: 800 18px var(--body); cursor: pointer; }
+  .card { position: relative; }
+  .link-btn { background: none; border: 0; color: var(--muted); font: 700 15px var(--body); text-decoration: underline; cursor: pointer; padding: 4px; justify-self: center; }
+  .stack { display: grid; gap: 10px; }
 
-  footer { color: var(--muted); font-size: 14px; padding-block: 0 40px; }
+  /* cart: a button that floats at the bottom while something is in it, and a sheet with the list */
+  .cart-btn { position: fixed; right: 16px; bottom: 16px; z-index: 15; display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gold); color: #1C0E12; box-shadow: 0 5px 0 var(--outline); }
+  .cart-btn .count { background: var(--wrapper); color: #FFF; border: 2px solid var(--outline); border-radius: 999px; min-width: 28px; padding: 0 6px; font: 800 15px var(--body); line-height: 24px; }
+  .cart-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; max-height: 50vh; overflow: auto; }
+  .cart-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .cart-list .iname { font-family: var(--display); font-size: 20px; line-height: 1.1; }
+  .cart-list .isub { color: var(--muted); font-size: 13px; }
+  .qty { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+  .qty button, .rm { width: 32px; height: 32px; border-radius: 8px; border: 2px solid var(--outline); background: var(--surface); color: var(--ink); font: 800 16px var(--body); cursor: pointer; }
+  .rm { background: var(--no); color: var(--no-ink); }
+  .cart-total { display: flex; justify-content: space-between; font-family: var(--display); font-size: 22px; }
+  .cart-note { color: var(--muted); font-size: 13px; }
+
+  footer { color: var(--muted); font-size: 14px; padding-block: 0 96px; }
   @media (max-width: 960px) { .ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .ranks { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .cart-btn { left: 16px; justify-content: center; } }
   @media (prefers-reduced-motion: reduce) { .buy:hover { transform: none; } }
 </style>
 </head>
@@ -113,7 +140,7 @@
       <img src="../icon.png" alt="">
       <div>
         <h1>Chocolate<span class="sap">SMP</span> Store</h1>
-        <p>Ranks and Gold Chocolate for chocolatesap.minekeep.gg</p>
+        <p>Ranks and Chocolate for chocolatesap.minekeep.gg</p>
       </div>
     </div>
     <nav class="top" aria-label="Site"><a href="../">Home</a><a href="../wiki/">Wiki</a><a href="../wiki/#vip">Rank perks</a></nav>
@@ -171,8 +198,8 @@
   <section class="ranks" id="ranks" aria-label="Ranks"></section>
   <p class="status" id="status" role="status"></p>
 
-  <h2 class="shop-title" id="goldTitle">Gold Chocolate</h2>
-  <p class="note">Gold Chocolate is a separate wallet for <strong>dances and cosmetics</strong> in the Dance Shop. It can't buy gear, weapons or items,
+  <h2 class="shop-title" id="goldTitle">Chocolate</h2>
+  <p class="note">Chocolate from the store goes to a separate wallet for <strong>dances and cosmetics</strong> in the Dance Shop. It can't buy gear, weapons or items,
     so it gives no advantage in the game. You pay once, and it's added in-game within a few minutes (the next time you're online).</p>
   <section class="ranks" id="gold" aria-labelledby="goldTitle"></section>
 
@@ -182,16 +209,49 @@
 
 <footer class="wrap">ChocolateSMP is not affiliated with Mojang or Microsoft. Payments are processed by Tebex.</footer>
 
+<!-- picking something: buy it now, or put it in the cart -->
 <div class="sheet" id="sheet" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <h2 id="sheetTitle">Buy VIP?</h2>
+    <button class="x" id="cancel" type="button" aria-label="Close">✖</button>
+    <h2 id="sheetTitle">VIP</h2>
     <div class="for" id="sheetFor"></div>
+    <div class="for">Add it to your cart, or buy it right now?</div>
     <div class="choices">
-      <button class="btn ok" id="confirm" type="button">✔ Confirm</button>
-      <button class="btn no" id="cancel" type="button">✖ Cancel</button>
+      <button class="btn gold-btn" id="toCart" type="button">🛒 Add to cart</button>
+      <button class="btn ok" id="confirm" type="button">⚡ Buy now</button>
     </div>
   </div>
 </div>
+
+<!-- the cart -->
+<div class="sheet" id="cartSheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <button class="x" id="cartClose" type="button" aria-label="Close">✖</button>
+    <h2 id="cartTitle">Your cart</h2>
+    <div class="for" id="cartFor"></div>
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-total"><span>Total</span><span id="cartTotal"></span></div>
+    <div class="cart-note" id="cartNote"></div>
+    <button class="btn ok" id="cartPay" type="button">✔ Go to payment</button>
+    <button class="btn ok" id="cartPay2" type="button" hidden>✔ Pay for Chocolate</button>
+    <button class="link-btn" id="cartMore" type="button">Keep shopping</button>
+  </div>
+</div>
+
+<!-- back from the payment page without paying -->
+<div class="sheet" id="leaveSheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+    <h2 id="leaveTitle">Leave the payment?</h2>
+    <div class="for" id="leaveFor"></div>
+    <div class="stack">
+      <button class="btn ok" id="leaveBack" type="button">↩ Back to payment</button>
+      <button class="btn gold-btn" id="leaveCart" type="button">🛒 Save it in my cart</button>
+      <button class="btn no" id="leaveGo" type="button">✖ Yes, leave</button>
+    </div>
+  </div>
+</div>
+
+<button class="btn cart-btn" id="cartBtn" type="button" hidden>🛒 Cart <span class="count" id="cartCount">0</span></button>
 
 <script src="config.js"></script>
 <script>
@@ -248,11 +308,18 @@
     api("/categories?includePackages=1").then(function (j) {
       (j.data || []).forEach(function (cat) {
         (cat.packages || []).forEach(function (p) {
-          var r = ranks.find(function (x) { return x.match === String(p.name).trim().toLowerCase(); });
-          if (r) { r.ident = p.ident || String(p.id); r.priceText = (p.currency === "EUR" ? "€" : p.currency === "USD" ? "$" : p.currency === "GBP" ? "£" : p.currency + " ") + Number(p.total_price).toFixed(2); }
+          var pname = String(p.name).trim().toLowerCase().replace(/\bgold\s+/, ""); // "50 Gold Chocolate" works as "50 Chocolate"
+          var r = ranks.find(function (x) { return x.match === pname; });
+          if (r) {
+            r.ident = p.ident || String(p.id);
+            r.sym = p.currency === "EUR" ? "€" : p.currency === "USD" ? "$" : p.currency === "GBP" ? "£" : p.currency + " ";
+            r.amount = Number(p.total_price);
+            r.priceText = r.sym + r.amount.toFixed(2);
+          }
         });
       });
       render();
+      showCartBtn();
     }).catch(function () { say("Couldn't load prices from the store right now. Try again in a minute.", true); });
   }
 
@@ -312,54 +379,186 @@
     var name = serverName(me);
     chosen = ranks[i];
     say("");
-    $("sheetTitle").textContent = "Buy " + chosen.name + "?";
-    $("sheetFor").textContent = "For " + name + " · " + chosen.priceText;
+    $("sheetTitle").textContent = chosen.name;
+    $("sheetFor").textContent = "For " + name + " · " + chosen.priceText + (chosen.group === "ranks" ? " a month" : "");
     $("confirm").disabled = false;
+    $("toCart").disabled = false;
     $("sheet").hidden = false;
-    $("confirm").focus();
+    $("toCart").focus();
+    prepare(name);
+  }
+
+  // The basket is made while the player is still reading the sheet, so "Buy now" / "Go to payment" only adds the items.
+  var prepared = null; // { name, promise -> { basket, authUrl } }
+  function prepare(name) {
+    if (!S.token || (prepared && prepared.name === name)) { return; }
+    var promise = api("/baskets", { method: "POST", body: JSON.stringify({ complete_url: HERE + "?thanks=1", cancel_url: HERE + "?left=1", complete_auto_redirect: true, username: name }) })
+      .then(function (j) {
+        var basket = j.data.ident;
+        return api("/baskets/" + basket + "/auth?returnUrl=" + encodeURIComponent(HERE + "?resume=1")).then(function (links) {
+          var list = Array.isArray(links) ? links : (links.data || []);
+          return { basket: basket, authUrl: list.length && list[0] && list[0].url ? list[0].url : null };
+        });
+      });
+    promise.catch(function () { if (prepared && prepared.promise === promise) { prepared = null; } });
+    prepared = { name: name, promise: promise };
   }
   function close() { $("sheet").hidden = true; chosen = null; }
 
-  function confirm() {
-    if (!chosen) { return; }
-    if (!S.token || !chosen.ident) { close(); say("The store isn't open yet. Check back soon!", true); return; }
-    var name = serverName(me);
-    $("confirm").disabled = true;
-    say("Getting your checkout ready…");
-    api("/baskets", { method: "POST", body: JSON.stringify({ complete_url: HERE + "?thanks=1", cancel_url: HERE, complete_auto_redirect: true, username: name }) })
-      .then(function (j) {
-        var basket = j.data.ident;
-        try { sessionStorage.setItem("chocoBasket", JSON.stringify({ basket: basket, pkg: chosen.ident })); } catch (e) { /* private mode */ }
-        return api("/baskets/" + basket + "/auth?returnUrl=" + encodeURIComponent(HERE + "?resume=1")).then(function (links) {
-          var list = Array.isArray(links) ? links : (links.data || []);
-          if (list.length && list[0].url) { location.href = list[0].url; return; }
-          return toCheckout(basket, chosen.ident);
-        });
-      })
-      .catch(function (e) { close(); say("Something went wrong: " + e.message, true); });
+  // ---------------------------------------------------------------- cart (kept in this browser)
+  var cart = []; // [{ ident, qty }]
+  function loadCart() { try { cart = JSON.parse(localStorage.getItem("chocoCart") || "[]") || []; } catch (e) { cart = []; } }
+  function saveCart() { try { localStorage.setItem("chocoCart", JSON.stringify(cart)); } catch (e) { /* private mode */ } showCartBtn(); }
+  function item(ident) { return ranks.find(function (r) { return r.ident === ident; }); }
+  function cartItems() { return cart.filter(function (c) { return item(c.ident); }); } // packages Tebex still sells
+  function count() { return cartItems().reduce(function (n, c) { return n + c.qty; }, 0); }
+  function showCartBtn() { var n = count(); $("cartBtn").hidden = !n; $("cartCount").textContent = n; }
+
+  // one rank at a time (they are monthly), Chocolate packs stack
+  function addToCart(r, qty) {
+    var swapped = null;
+    if (r.group === "ranks") {
+      cart = cart.filter(function (c) { var o = item(c.ident); if (o && o.group === "ranks" && o.ident !== r.ident) { swapped = o; return false; } return true; });
+    }
+    var c = cart.find(function (x) { return x.ident === r.ident; });
+    if (c) { if (r.group !== "ranks") { c.qty = Math.min(99, c.qty + (qty || 1)); } } else { cart.push({ ident: r.ident, qty: r.group === "ranks" ? 1 : (qty || 1) }); }
+    saveCart();
+    return swapped;
   }
 
-  function toCheckout(basket, pkg) {
-    return api("!/baskets/" + basket + "/packages", { method: "POST", body: JSON.stringify({ package_id: pkg, quantity: 1 }) })
-      .then(function () { return api("/baskets/" + basket); })
+  function toCart() {
+    if (!chosen) { return; }
+    if (!S.token || !chosen.ident) { close(); say("The store isn't open yet. Check back soon!", true); return; }
+    var r = chosen, swapped = addToCart(r);
+    close();
+    say(swapped ? "Swapped " + swapped.name + " for " + r.name + " in your cart (one rank at a time)." : r.name + " is in your cart. 🛒");
+  }
+
+  function money(n) { var r = cartItems()[0] && item(cartItems()[0].ident); return (r && r.sym || "$") + n.toFixed(2); }
+  function openCart() {
+    var list = cartItems();
+    if (!list.length) { showCartBtn(); return; }
+    $("cartFor").textContent = me ? "For " + serverName(me) : "Sign in with your Minecraft name to pay.";
+    $("cartList").innerHTML = list.map(function (c) {
+      var r = item(c.ident);
+      var sub = r.group === "ranks" ? r.priceText + " a month" : r.priceText + " each";
+      var qty = r.group === "ranks" ? "" : '<span class="qty"><button type="button" data-q="-1" data-id="' + c.ident + '" aria-label="One less">−</button>' + c.qty +
+        '<button type="button" data-q="1" data-id="' + c.ident + '" aria-label="One more">+</button></span>';
+      return '<li><div><div class="iname">' + lettered(r.name, r.colors) + '</div><div class="isub">' + sub + "</div></div>" + (qty || "<span></span>") +
+        '<button class="rm" type="button" data-rm="' + c.ident + '" aria-label="Remove ' + r.name.replace(/"/g, "") + '">✖</button></li>';
+    }).join("");
+    var total = list.reduce(function (n, c) { return n + item(c.ident).amount * c.qty; }, 0);
+    $("cartTotal").textContent = money(total);
+    var rank = list.find(function (c) { return item(c.ident).group === "ranks"; });
+    var both = rank && list.some(function (c) { return item(c.ident).group !== "ranks"; });
+    // Tebex bills a rank monthly only when it's paid on its own, so a rank + Chocolate cart is two payments
+    $("cartNote").textContent = both ? "Ranks renew every month, so they're paid on their own: this cart is two payments. What you pay for leaves the cart, the rest stays."
+      : rank ? "The rank renews every month. Cancel any time." : "Paid once. It's added in-game within a few minutes.";
+    $("cartPay").textContent = both ? "✔ Pay for " + item(rank.ident).name + " (monthly)" : "✔ Go to payment";
+    $("cartPay2").hidden = !both;
+    $("cartPay").disabled = false;
+    $("cartPay2").disabled = false;
+    $("cartSheet").hidden = false;
+    $("cartPay").focus();
+    if (me) { prepare(serverName(me)); }
+  }
+  function closeCart() { $("cartSheet").hidden = true; }
+
+  // ---------------------------------------------------------------- going to payment
+  // items: [{ ident, qty }]; from: "now" (Buy now) or "cart"
+  function pay(items, from, btn) {
+    var name = serverName(me);
+    btn.disabled = true;
+    say("Taking you to payment…");
+    prepare(name);
+    var ready = prepared.promise;
+    prepared = null; // one basket per try: a retry gets a fresh one, so nothing is ever added twice
+    ready.then(function (b) {
+        var pend = { basket: b.basket, items: items, from: from };
+        if (b.authUrl) { savePending(pend); location.href = b.authUrl; return; }
+        return toCheckout(pend);
+      })
+      .catch(function (e) { btn.disabled = false; close(); closeCart(); say("Something went wrong: " + e.message, true); });
+  }
+
+  function buyNow() {
+    if (!chosen) { return; }
+    if (!S.token || !chosen.ident) { close(); say("The store isn't open yet. Check back soon!", true); return; }
+    pay([{ ident: chosen.ident, qty: 1 }], "now", $("confirm"));
+  }
+
+  // part: "rank" = only the rank, "gold" = everything but the rank, nothing = the whole cart
+  function payCart(part) {
+    if (!me) { closeCart(); say("Sign in with your Minecraft name first.", true); $("username").focus(); document.getElementById("who").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    var all = cartItems();
+    var both = all.some(function (c) { return item(c.ident).group === "ranks"; }) && all.some(function (c) { return item(c.ident).group !== "ranks"; });
+    var list = all.filter(function (c) { var isRank = item(c.ident).group === "ranks"; return !both || (part === "gold" ? !isRank : isRank); })
+      .map(function (c) { return { ident: c.ident, qty: c.qty }; });
+    if (!list.length) { closeCart(); return; }
+    pay(list, "cart", part === "gold" ? $("cartPay2") : $("cartPay"));
+  }
+
+  function savePending(p) { try { sessionStorage.setItem("chocoPending", JSON.stringify(p)); } catch (e) { /* private mode */ } }
+  function loadPending() { try { return JSON.parse(sessionStorage.getItem("chocoPending") || "null"); } catch (e) { return null; } }
+  function clearPending() { try { sessionStorage.removeItem("chocoPending"); } catch (e) { /* private mode */ } }
+
+  // add the items one after the other (the last answer already has the checkout link), then go
+  function toCheckout(pend) {
+    var chain = Promise.resolve(null);
+    pend.items.forEach(function (it) {
+      chain = chain.then(function () { return api("!/baskets/" + pend.basket + "/packages", { method: "POST", body: JSON.stringify({ package_id: it.ident, quantity: it.qty }) }); });
+    });
+    return chain
+      .then(function (j) { return j && j.data && j.data.links && j.data.links.checkout ? j : api("/baskets/" + pend.basket); })
       .then(function (j) {
         var url = j.data && j.data.links && j.data.links.checkout;
         if (!url) { throw new Error("no checkout link"); }
+        pend.url = url;
+        savePending(pend);
         location.href = url;
       });
   }
 
-  // back from the Minecraft name check: add the rank and go to payment
-  var q = new URLSearchParams(location.search);
-  if (q.get("resume")) {
-    var saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem("chocoBasket") || "null"); } catch (e) { saved = null; }
-    if (saved) {
-      say("Name confirmed. Taking you to payment…");
-      toCheckout(saved.basket, saved.pkg).catch(function (e) { say("Something went wrong: " + e.message, true); });
+  // came back from the payment page without paying (its Cancel link, or the phone's back button)
+  function askLeave(pend) {
+    var names = pend.items.map(function (it) { var r = item(it.ident); return r ? (it.qty > 1 ? it.qty + "× " : "") + r.name : null; }).filter(Boolean);
+    $("leaveFor").textContent = "You haven't paid yet" + (names.length ? " for " + names.join(", ") : "") + ".";
+    $("leaveCart").hidden = pend.from === "cart";
+    $("leaveGo").textContent = pend.from === "cart" ? "✖ Leave (your cart stays)" : "✖ Yes, leave";
+    $("leaveSheet").hidden = false;
+    $("leaveBack").focus();
+    $("leaveBack").onclick = function () { if (pend.url) { location.href = pend.url; } else { $("leaveSheet").hidden = true; clearPending(); } };
+    $("leaveCart").onclick = function () {
+      pend.items.forEach(function (it) { var r = item(it.ident); if (r) { addToCart(r, it.qty); } });
+      clearPending(); $("leaveSheet").hidden = true; say("Saved in your cart. 🛒");
+    };
+    $("leaveGo").onclick = function () { clearPending(); $("leaveSheet").hidden = true; say(""); };
+  }
+
+  function checkReturn() {
+    var q = new URLSearchParams(location.search);
+    var pend = loadPending();
+    if (q.get("thanks")) {
+      if (pend && pend.from === "cart") {
+        // only what was paid leaves the cart (a rank + Chocolate cart is paid in two goes)
+        cart = cart.filter(function (c) { return !pend.items.some(function (it) { return it.ident === c.ident; }); });
+        saveCart();
+      }
+      clearPending();
+      say("Thank you! It will appear in-game within a few minutes. 🍫");
+      history.replaceState(null, "", HERE);
+      return;
     }
-  } else if (q.get("thanks")) {
-    say("Thank you! It will appear in-game within a few minutes. 🍫");
+    if (q.get("resume") && pend && !pend.url) {
+      // back from the Minecraft name check: add the items and go to payment
+      say("Name confirmed. Taking you to payment…");
+      toCheckout(pend).catch(function (e) { clearPending(); say("Something went wrong: " + e.message, true); });
+      return;
+    }
+    if (pend && pend.url) {
+      if (q.get("left")) { history.replaceState(null, "", HERE); }
+      askLeave(pend);
+    }
   }
 
   loadMe();
@@ -378,13 +577,42 @@
     });
   });
   ["ranks", "gold"].forEach(function (g) { $(g).addEventListener("click", function (e) { var b = e.target.closest(".buy"); if (b) { open(+b.dataset.i); } }); });
-  $("confirm").addEventListener("click", confirm);
+  $("confirm").addEventListener("click", buyNow);
+  $("toCart").addEventListener("click", toCart);
   $("cancel").addEventListener("click", close);
   $("sheet").addEventListener("click", function (e) { if (e.target === this) { close(); } });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) { close(); } });
+  $("cartBtn").addEventListener("click", openCart);
+  $("cartClose").addEventListener("click", closeCart);
+  $("cartMore").addEventListener("click", closeCart);
+  $("cartPay").addEventListener("click", function () { payCart("rank"); });
+  $("cartPay2").addEventListener("click", function () { payCart("gold"); });
+  $("cartSheet").addEventListener("click", function (e) { if (e.target === this) { closeCart(); } });
+  $("cartList").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) { return; }
+    if (b.dataset.rm) { cart = cart.filter(function (c) { return c.ident !== b.dataset.rm; }); }
+    if (b.dataset.q) { var c = cart.find(function (x) { return x.ident === b.dataset.id; }); if (c) { c.qty = Math.max(1, Math.min(99, c.qty + (+b.dataset.q))); } }
+    saveCart();
+    if (count()) { openCart(); } else { closeCart(); say("Your cart is empty."); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") { return; }
+    if (!$("sheet").hidden) { close(); }
+    if (!$("cartSheet").hidden) { closeCart(); }
+  });
 
+  loadCart();
   render();
-  loadPrices();
+  if (S.token) {
+    loadPrices();
+  }
+  // the cart and the "leave the payment?" question need the package names, so they wait for the prices
+  var tries = 0;
+  var waitPrices = setInterval(function () {
+    if (!S.token || ranks.some(function (r) { return r.ident; }) || ++tries > 150) { clearInterval(waitPrices); showCartBtn(); checkReturn(); }
+  }, 100);
+  // the phone's back button can bring the page back from memory without reloading it
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { prepared = null; close(); closeCart(); $("confirm").disabled = false; $("cartPay").disabled = false; $("cartPay2").disabled = false; say(""); checkReturn(); } });
 })();
 </script>
 </body>
