@@ -139,6 +139,14 @@
     b.textContent = r.name.slice(0, n); rest.appendChild(b); rest.appendChild(document.createTextNode(r.name.slice(n)));
     el.appendChild(img); el.appendChild(rest);
     if (r.tag) { var t = document.createElement("small"); t.textContent = r.tag; el.appendChild(t); }
+    if (!isBed) { // arrow to the player's skins on NameMC, which only knows Java players
+      var a = document.createElement("a");
+      a.className = "nmc"; a.textContent = "↗\uFE0E"; a.title = "Skins on NameMC"; a.tabIndex = -1;
+      a.href = "https://namemc.com/profile/" + encodeURIComponent(r.name);
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.setAttribute("aria-label", r.name + " on NameMC (opens a new tab)");
+      el.appendChild(a);
+    }
     return el;
   }
 
@@ -231,7 +239,7 @@
   box.addEventListener("scroll", function () {
     if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) { longer(); }
   }, { passive: true });
-  box.addEventListener("click", function (e) { var el = e.target.closest(".nm"); if (el) { pick(+el.dataset.i); } });
+  box.addEventListener("click", function (e) { if (e.target.closest(".nmc")) { return; } var el = e.target.closest(".nm"); if (el) { pick(+el.dataset.i); } });
   document.getElementById("itsMe").addEventListener("click", function () {
     remember(document.getElementById("foundName").textContent.replace(/^\./, ""), bedrock());
   });

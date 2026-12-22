@@ -45,6 +45,11 @@
   .found, .me { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px 14px; align-items: center; margin-top: 14px; }
   .found img, .me img { width: 72px; height: 72px; border-radius: 12px; border: 3px solid var(--outline); background: var(--bg); image-rendering: pixelated; object-fit: cover; }
   .found .choices { grid-column: 1 / -1; }
+  .nmc { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid currentColor; font: 800 19px/1 var(--body, sans-serif); color: var(--choc); text-decoration: none; vertical-align: middle; opacity: .8; }
+  .nmc:hover, .nmc:focus-visible { opacity: 1; background: var(--choc); border-color: var(--choc); color: var(--bg); }
+  .nmc[hidden] { display: none; }
+  .nm .nmc { flex: none; margin-left: auto; }
+  .nm small + .nmc { margin-left: 8px; }
   .found-name { font-family: var(--display); font-size: 26px; line-height: 1.1; overflow-wrap: anywhere; }
   .found-sub { color: var(--muted); font-size: 14px; }
   .me .out { grid-column: 1 / -1; justify-self: start; background: transparent; color: var(--ink); font-size: 16px; padding: 6px 12px; }
@@ -148,7 +153,7 @@
         <div class="found" id="found" hidden>
           <img id="foundHead" alt="">
           <div>
-            <div class="found-name" id="foundName"></div>
+            <div class="found-name"><span id="foundName"></span> <a class="nmc" id="foundNmc" target="_blank" rel="noopener noreferrer" title="Skins on NameMC" hidden>↗&#xFE0E;</a></div>
             <div class="found-sub" id="foundSub"></div>
           </div>
           <div class="choices">
@@ -162,7 +167,7 @@
           <img id="meHead" alt="">
           <div>
             <div class="found-sub">Signed in as</div>
-            <div class="found-name" id="meName"></div>
+            <div class="found-name"><span id="meName"></span> <a class="nmc" id="meNmc" target="_blank" rel="noopener noreferrer" title="Skins on NameMC" hidden>↗&#xFE0E;</a></div>
             <div class="found-sub" id="meEd"></div>
           </div>
           <button class="btn out" id="signOut" type="button">Sign out</button>
@@ -316,12 +321,20 @@
   // the name the server uses: Bedrock players get a dot in front, spaces become _
   function serverName(p) { return p.edition === "bedrock" ? "." + p.name.replace(/ /g, "_") : p.name; }
 
+  // the arrow next to a name: the player's page on NameMC, which only knows Java players
+  function nameMc(a, p) {
+    a.hidden = p.edition !== "java";
+    a.href = "https://namemc.com/profile/" + encodeURIComponent(p.name);
+    a.setAttribute("aria-label", p.name + " on NameMC (opens a new tab)");
+  }
+
   function showMe() {
     $("signedIn").hidden = !me;
     $("signedOut").hidden = !!me;
     if (me) {
       $("meHead").src = me.head;
       $("meName").textContent = serverName(me);
+      nameMc($("meNmc"), me);
       $("meEd").textContent = me.edition === "bedrock" ? "Bedrock (Xbox: " + me.name + ")" : "Java Edition";
     }
   }
@@ -384,6 +397,7 @@
           : { edition: "bedrock", name: p.username, id: p.id, head: p.avatar || "" };
         $("foundHead").src = candidate.head;
         $("foundName").textContent = serverName(candidate);
+        nameMc($("foundNmc"), candidate);
         $("foundSub").textContent = edition === "java" ? "Java Edition player" : "Bedrock player (Xbox: " + p.username + ")";
         $("found").hidden = false;
         say("");
@@ -641,7 +655,7 @@
 })();
 </script>
 <script src="names.js?v=2"></script>
-<script src="suggest.js?v=3"></script>
+<script src="suggest.js?v=4"></script>
 <script src="../assets/choco.js?v=1"></script>
 </body>
 </html>
