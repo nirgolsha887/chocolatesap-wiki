@@ -7,7 +7,12 @@
 // ranks: the perks shown on each card. "match" is compared with the package name on Tebex
 //        (lower case), so a Tebex package called "VIP+" gets the VIP+ card. "price" is only
 //        shown while the token is empty; once the token is set, prices come from Tebex.
+//
+// ranks must stay in order, from the lowest to the highest: a player can't buy their own rank or one under it.
+// ranksDb: the Firebase database where the server says which rank a player has (the BuyLink plugin fills it).
+//        It is a public address. While it is empty, nothing is locked.
 window.STORE = {
+  ranksDb: "https://chocolatecraft-ranks-default-rtdb.europe-west1.firebasedatabase.app",
   token: "15mwz-3e539de5eb3580c5abf8bdfd7345c7f98837e5d4",
   ranks: [
     { match: "vip", name: "VIP", colors: ["#E0A21B"], icon: "cookie", price: "€7.90",
