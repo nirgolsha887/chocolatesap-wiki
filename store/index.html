@@ -110,7 +110,7 @@
   @media (max-width: 520px) { .cart-btn { left: 16px; justify-content: center; } }
   @media (prefers-reduced-motion: reduce) { .buy:hover { transform: none; } }
 </style>
-<link rel="stylesheet" href="../assets/choco.css?v=1">
+<link rel="stylesheet" href="../assets/choco.css?v=2">
 </head>
 <body>
 <header class="band">
@@ -138,9 +138,11 @@
         </div>
         <form class="find" id="findForm">
           <label for="username" class="sr" id="nameLabel">Java username</label>
-          <input id="username" autocomplete="nickname" maxlength="16" placeholder="Java username, e.g. Steve" spellcheck="false">
+          <input id="username" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="names" autocomplete="off" maxlength="16" placeholder="Java username, e.g. Steve" spellcheck="false">
           <button class="btn find-btn" type="submit">Find me</button>
         </form>
+        <p class="names-info" id="namesInfo" aria-live="polite"></p>
+        <div class="names" id="names" role="listbox" aria-label="Player names" hidden></div>
         <div class="found" id="found" hidden>
           <img id="foundHead" alt="">
           <div>
@@ -594,6 +596,8 @@
   window.addEventListener("pageshow", function (e) { if (e.persisted) { prepared = null; close(); closeCart(); $("confirm").disabled = false; $("cartPay").disabled = false; $("cartPay2").disabled = false; say(""); checkReturn(); } });
 })();
 </script>
+<script src="names.js?v=1"></script>
+<script src="suggest.js?v=1"></script>
 <script src="../assets/choco.js?v=1"></script>
 </body>
 </html>

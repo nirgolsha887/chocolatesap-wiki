@@ -113,6 +113,16 @@ nav.toc a:active { scale: .95; }
   .ipbox .ip { font-size: 14px; padding: 8px 12px; max-width: 100%; overflow-wrap: anywhere; }
 }
 
+/* ---------- name suggestions (store sign-in) ---------- */
+.names-info { margin: 10px 0 6px; min-height: 1.3em; font-size: 14px; color: var(--muted); }
+.names { position: relative; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); padding: 4px; }
+.nm { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.nm img { width: 28px; height: 28px; border-radius: 5px; image-rendering: pixelated; }
+.nm b { color: var(--choc); }
+.nm small { margin-left: auto; font-size: 12px; color: var(--muted); }
+.nm:hover, .nm[aria-selected="true"] { background: var(--code-bg); }
+.nm:active { transform: translateY(2px); }
+
 /* ---------- cards and windows ---------- */
 .rank { transition: translate .3s var(--spring); }
 .rank svg { transition: rotate .35s var(--spring), scale .35s var(--spring); transform-origin: 50% 60%; }
