@@ -1,0 +1,130 @@
+/* ChocolateCraft: the look every page shares. Colors, the chocolate-bar header with its melted edge, and the buttons.
+   Loaded after each page's own <style>, so it wins on the same selector. */
+:root {
+  --bg: #F6E6D0; --surface: #FFF9EE; --ink: #2B140A; --muted: #6C4A36; --line: #DFC19E; --code-bg: #EFD8B8;
+  --choc: #7A3C1B; --wrapper: #C4252B; --gold: #F5B82E; --gold-ink: #2B140A;
+  --bar-top: #7D4020; --bar: #54270F; --band-ink: #FFF0D8; --hero-ink: #FFF0D8;
+  --outline: #2B140A; --ok: #1F7F3A; --ok-ink: #FFFFFF; --no: #C4252B; --no-ink: #FFFFFF; --sleep: #A8650F;
+  --shade: rgba(43, 20, 10, .62);
+  --spring: cubic-bezier(.3, 1.9, .5, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1C0E07; --surface: #2C180D; --ink: #FCEBD2; --muted: #CFAE92; --line: #513019; --code-bg: #3B2212;
+    --choc: #EDAE75; --wrapper: #FF7A66; --bar-top: #6A3519; --bar: #3E1C0B; --outline: #0E0603; --sleep: #E6AC4C;
+    --shade: rgba(0, 0, 0, .7); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1C0E07; --surface: #2C180D; --ink: #FCEBD2; --muted: #CFAE92; --line: #513019; --code-bg: #3B2212;
+  --choc: #EDAE75; --wrapper: #FF7A66; --bar-top: #6A3519; --bar: #3E1C0B; --outline: #0E0603; --sleep: #E6AC4C;
+  --shade: rgba(0, 0, 0, .7); color-scheme: dark;
+}
+::selection { background: var(--gold); color: var(--gold-ink); }
+
+/* ---------- header: a bar of chocolate that melts over the page ---------- */
+.band, .hero { background: linear-gradient(180deg, var(--bar-top), var(--bar)); color: var(--band-ink); position: relative; z-index: 1; overflow: visible; border: 0; }
+.band::before, .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  /* molded squares: light on the top edge, dark underneath */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect x='6' y='6' width='84' height='84' rx='12' fill='%23000' fill-opacity='.22'/%3E%3Crect x='6' y='4' width='84' height='82' rx='12' fill='%23B36B3C' fill-opacity='.34'/%3E%3Crect x='13' y='11' width='70' height='68' rx='8' fill='%2354270F' fill-opacity='.42'/%3E%3C/svg%3E") center bottom / 96px 96px;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35), #000 75%); mask-image: linear-gradient(90deg, rgba(0,0,0,.35), #000 75%); }
+.band::after, .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 38px; pointer-events: none; background: var(--bar);
+  --drip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='40' viewBox='0 0 360 40'%3E%3Cpath d='M0 0H360V9C346 9 344 13 342 20C340 28 326 28 324 20C322 13 316 10 304 10C288 10 288 18 286 28C284 40 266 40 264 28C262 16 256 11 240 11C226 11 226 15 223 20C220 26 210 26 207 20C204 13 196 10 182 10C166 10 166 20 164 25C161 33 147 33 145 25C143 15 136 10 120 10C104 10 105 20 103 30C101 40 85 40 83 30C81 17 76 11 62 11C48 11 48 14 45 18C42 23 33 23 30 18C27 12 16 9 0 9Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--drip) left top / 360px 40px repeat-x; mask: var(--drip) left top / 360px 40px repeat-x; }
+.band .wrap, .hero .wrap { position: relative; z-index: 1; }
+.band h1, .hero h1 { color: #FFF0D8; text-shadow: 0 4px 0 rgba(20, 8, 3, .6); }
+.band h1 .craft, .hero h1 .craft { color: #F9C440; }
+main, .main { padding-top: 64px; }
+
+/* ---------- buttons: a square of chocolate you push in ---------- */
+.btn, button.copy, .x, .qty button, .rm, .bar nav a.shop, nav.top a, .sound, a.door {
+  --drop: 5px;
+  position: relative; overflow: hidden; border: 3px solid var(--outline); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .36), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -5px 0 rgba(43, 20, 10, .2), 0 var(--drop) 0 var(--outline);
+  transition: translate .32s var(--spring), box-shadow .32s var(--spring), filter .15s;
+}
+button.copy, nav.top a, .bar nav a.shop, .sound { --drop: 4px; }
+.x, .qty button, .rm { --drop: 3px; }
+/* the gloss that slides over on hover */
+.btn::after, button.copy::after, nav.top a::after, .bar nav a.shop::after, a.door::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; pointer-events: none; transform: translateX(-160%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); }
+@media (hover: hover) {
+  .btn:hover, button.copy:hover, .x:hover, .qty button:hover, .rm:hover, nav.top a:hover, .bar nav a.shop:hover, .sound:hover, a.door:hover { filter: brightness(1.07) saturate(1.08); transform: none; }
+  .btn:hover::after, button.copy:hover::after, nav.top a:hover::after, .bar nav a.shop:hover::after, a.door:hover::after { transform: translateX(330%) skewX(-20deg); transition: transform .6s ease-out; }
+}
+/* pressed: goes all the way down at once, and springs back when you let go */
+.btn:active, button.copy:active, .x:active, .qty button:active, .rm:active, nav.top a:active, .bar nav a.shop:active, .sound:active, a.door:active {
+  translate: 0 var(--drop); filter: brightness(.95);
+  box-shadow: inset 0 3px 0 rgba(43, 20, 10, .28), inset 0 -1px 0 rgba(43, 20, 10, .15), 0 0 0 var(--outline);
+  transition: translate .04s, box-shadow .04s, filter .04s; }
+.btn[disabled] { translate: none; filter: saturate(.6); }
+@keyframes squash { 0% { scale: 1; } 30% { scale: 1.07 .9; } 60% { scale: .97 1.05; } 100% { scale: 1; } }
+.popped { animation: squash .36s ease-out; }
+
+.btn { padding: 11px 16px 13px; }
+.buy, .find-btn, .gold-btn, .cart-btn { background-color: var(--gold); color: var(--gold-ink); }
+.ok { background-color: var(--ok); color: var(--ok-ink); }
+.no, .rm { background-color: var(--no); color: var(--no-ink); }
+:root:not([data-theme="light"]) .no { --no: #C4252B; }
+.card .x, .qty button { background-color: var(--surface); }
+.me .out { background-color: var(--surface); border: 3px solid var(--outline); }
+button.copy { font: 400 16px var(--display); background-color: var(--gold); color: var(--gold-ink); border-radius: 10px; padding: 6px 14px 8px; white-space: nowrap; min-width: 84px; }
+button.copy:hover { background-color: var(--gold); }
+button.copy.done { background-color: var(--ok); color: var(--ok-ink); }
+nav.top a, .sound { background-color: #A65E31; color: #FFF6E6; border-color: var(--outline); border-radius: 999px; padding: 7px 16px 9px; font-weight: 800; text-shadow: 0 1px 0 rgba(43, 20, 10, .55); }
+nav.top a:hover { background-color: #A65E31; color: #FFF6E6; }
+.bar nav { align-items: center; }
+.bar nav a { transition: scale .25s var(--spring), background-color .15s; }
+.bar nav a:not(.shop):hover { border-color: transparent; background-color: var(--code-bg); }
+.bar nav a:not(.shop):active { scale: .92; }
+.bar nav a.shop { padding: 7px 18px 9px; background-color: var(--gold); color: var(--gold-ink); }
+.sound { font: 800 16px/1 var(--body); width: 46px; height: 42px; padding: 0 0 2px; display: inline-grid; place-items: center; }
+.sound[aria-pressed="false"] { background-color: #7A6256; }
+
+button.ed { transition: background-color .15s, color .15s, scale .25s var(--spring); -webkit-tap-highlight-color: transparent; }
+button.ed:active { scale: .92; }
+.edition { background: var(--bg); box-shadow: inset 0 3px 0 rgba(43, 20, 10, .14); }
+button.ed.on { background: linear-gradient(180deg, #9A5429, #6B3418); color: #FFF3D6; }
+
+/* dark faces take less gloss, or they turn gray */
+a.door:not(.store), .card .x, .qty button, .me .out { background-image: linear-gradient(180deg, rgba(255, 220, 180, .1), rgba(255, 220, 180, 0) 60%); box-shadow: inset 0 2px 0 rgba(255, 220, 180, .22), inset 0 -5px 0 rgba(43, 20, 10, .16), 0 var(--drop) 0 var(--outline); }
+a.door:not(.store) { background-color: var(--surface); }
+a.door:not(.store):active, .card .x:active, .qty button:active, .me .out:active { box-shadow: inset 0 3px 0 rgba(43, 20, 10, .3), 0 0 0 var(--outline); }
+a.door.store { background-color: var(--gold); color: var(--gold-ink); }
+nav.toc a { transition: scale .25s var(--spring), background-color .15s; }
+nav.toc a:active { scale: .95; }
+
+.btn:focus-visible, button.copy:focus-visible, button.ed:focus-visible, .x:focus-visible, .qty button:focus-visible, .rm:focus-visible, .sound:focus-visible, a.door:focus-visible { outline: 3px solid var(--wrapper); outline-offset: 3px; }
+.band a:focus-visible, .band button:focus-visible, .hero button:focus-visible { outline-color: #F9C440; }
+.find input { transition: border-color .15s, box-shadow .15s; }
+.find input:focus-visible { outline: none; border-color: var(--choc); box-shadow: 0 0 0 4px rgba(245, 184, 46, .5); }
+
+@media (min-width: 861px) { .top-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* phones: the address and its Copy button share a line, and nothing pokes out of the side */
+@media (max-width: 520px) {
+  .join .addr .tag { flex-basis: 100%; margin-bottom: -4px; }
+  .join .addr code { flex: 0 1 auto; min-width: 0; font-size: 14px; }
+  .join .addr:has(.copy) { flex-wrap: wrap; } .join .addr:has(.copy) code { max-width: calc(100% - 92px); }
+  .ipbox .iplabel { flex-basis: 100%; margin-bottom: -6px; }
+  .ipbox .ip { font-size: 14px; padding: 8px 12px; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+/* ---------- cards and windows ---------- */
+.rank { transition: translate .3s var(--spring); }
+.rank svg { transition: rotate .35s var(--spring), scale .35s var(--spring); transform-origin: 50% 60%; }
+@media (hover: hover) { .rank:hover { translate: 0 -4px; } .rank:hover svg { rotate: -8deg; scale: 1.1; } }
+.sheet .card { animation: card-in .34s var(--spring); }
+.sheet { animation: fade-in .16s ease-out; }
+@keyframes card-in { from { scale: .88; translate: 0 18px; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+.crumb { position: fixed; z-index: 90; pointer-events: none; left: 0; top: 0; border-radius: 3px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(0, 0, 0, .25); will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rank:hover, .rank:hover svg { translate: none; rotate: none; scale: none; }
+}

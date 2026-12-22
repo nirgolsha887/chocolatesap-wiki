@@ -1,6 +1,6 @@
-# ChocolateSMP
+# ChocolateCraft
 
-Website for the ChocolateSMP Minecraft server (`chocolatesap.minekeep.gg`).
+Website for the ChocolateCraft Minecraft server (`chocolatesap.minekeep.gg`).
 
 - Home: https://nirgolsha887.github.io/chocolatesap-wiki/
 - Wiki: https://nirgolsha887.github.io/chocolatesap-wiki/wiki/
