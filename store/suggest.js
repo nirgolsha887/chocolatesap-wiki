@@ -21,7 +21,7 @@
   var rows = [], at = -1, timer = null, searchTimer = null, looked = {}, asked = 0;
 
   function bedrock() { var on = document.querySelector(".ed.on"); return !!on && on.dataset.ed === "bedrock"; }
-  function typed() { return input.value.trim().replace(/^\./, ""); }
+  function typed() { return input.value.trim().replace(/^\./, "").replace(/#/g, ""); }
 
   // first place in the sorted list that is not before `key`
   function lowerBound(list, key) {
@@ -179,7 +179,7 @@
     var busy = asked || (g && g.is === "wait") || (g && !all && !isBed && names.length < want);
     var count = Math.max(startingWith(isBed ? pool.bedrock : pool.java, low).length, rows.length).toLocaleString("en-US"); // never goes down
     info.textContent = !found.hidden ? "" :
-      !text ? (isBed ? "Type your Xbox gamertag and it shows up here." : "Scroll and pick, or start typing your name.") :
+      !text ? (isBed ? "Phone, PC, PlayStation, Xbox or Switch: type the gamertag you see in Minecraft." : "Scroll and pick, or start typing your name.") :
       !rows.length ? (busy ? "Searching…" : "No match yet. Keep typing the full name.") :
       all ? (count === "1" ? "1 match" : count + " matches") :
       busy ? count + " names so far. Searching for more…" :
@@ -204,13 +204,13 @@
       asked++;
       render(true);
       fetch("https://playerdb.co/api/player/" + (isBed ? "xbox/" : "minecraft/") + encodeURIComponent(text))
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (r.status === 429 || r.status >= 500) { throw new Error("busy"); } return r.json(); })
         .then(function (j) {
           var p = j && j.success !== false && j.data && j.data.player;
           looked[key] = p ? { name: p.username, head: p.avatar } : null;
         }, function () { /* offline or busy: Find me still works */ })
         .then(function () { asked--; render(true); });
-    }, 400);
+    }, isBed ? 900 : 400); // the Bedrock check gets busy quickly, so it waits until the typing stops
   }
 
   function mark(i, still) {

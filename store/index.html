@@ -335,7 +335,7 @@
       $("meHead").src = me.head;
       $("meName").textContent = serverName(me);
       nameMc($("meNmc"), me);
-      $("meEd").textContent = me.edition === "bedrock" ? "Bedrock (Xbox: " + me.name + ")" : "Java Edition";
+      $("meEd").textContent = me.edition === "bedrock" ? "Bedrock Edition (gamertag: " + me.name + ")" : "Java Edition";
     }
   }
 
@@ -373,36 +373,47 @@
   function setEdition(ed) {
     edition = ed;
     document.querySelectorAll(".ed").forEach(function (b) { var on = b.dataset.ed === ed; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    $("username").placeholder = ed === "java" ? "Java username, e.g. Steve" : "Xbox gamertag, e.g. Steve123";
-    $("nameLabel").textContent = ed === "java" ? "Java username" : "Xbox gamertag";
+    $("username").placeholder = ed === "java" ? "Java username, e.g. Steve" : "Bedrock gamertag, e.g. Steve123";
+    $("nameLabel").textContent = ed === "java" ? "Java username" : "Bedrock gamertag";
     $("username").maxLength = ed === "java" ? 16 : 20;
     $("found").hidden = true;
     candidate = null;
+    clearTimeout(again);
   }
 
-  function find(ev) {
-    ev.preventDefault();
-    var n = $("username").value.trim();
+  var again = null; // the next try when the name check is busy
+  function find(ev, tries) {
+    if (ev) { ev.preventDefault(); }
+    clearTimeout(again);
+    var n = $("username").value.trim(), ed = edition;
+    if (ed === "bedrock") { n = n.replace(/#/g, ""); } // "Steve#1234" is Steve1234 in the game
     if (edition === "java" && !/^[A-Za-z0-9_]{3,16}$/.test(n)) { say("A Java name is 3-16 letters, numbers or _.", true); return; }
-    if (edition === "bedrock" && !/^[A-Za-z0-9 ]{1,20}$/.test(n.replace(/^\./, ""))) { say("Type your Xbox gamertag.", true); return; }
+    if (edition === "bedrock" && !/^[A-Za-z0-9 ]{1,20}$/.test(n.replace(/^\./, ""))) { say("Type the gamertag you see in Minecraft.", true); return; }
     n = n.replace(/^\./, "");
     say("Looking for " + n + "…");
     fetch("https://playerdb.co/api/player/" + (edition === "java" ? "minecraft/" : "xbox/") + encodeURIComponent(n))
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r.status === 429 || r.status >= 500) { throw new Error("busy"); } return r.json(); })
       .then(function (j) {
+        if (ed !== edition) { return; } // switched in the meantime
         var p = j && j.success !== false && j.data && j.data.player;
-        if (!p) { say("No " + (edition === "java" ? "Java player" : "Xbox account") + " called " + n + ". Check the spelling and the edition.", true); $("found").hidden = true; return; }
+        if (!p) { say("No " + (edition === "java" ? "Java player" : "gamertag") + " called " + n + ". Check the spelling and the edition.", true); $("found").hidden = true; return; }
         candidate = edition === "java"
           ? { edition: "java", name: p.username, id: p.raw_id || p.id, head: p.avatar || ("https://crafthead.net/avatar/" + (p.raw_id || p.id)) }
           : { edition: "bedrock", name: p.username, id: p.id, head: p.avatar || "" };
         $("foundHead").src = candidate.head;
         $("foundName").textContent = serverName(candidate);
         nameMc($("foundNmc"), candidate);
-        $("foundSub").textContent = edition === "java" ? "Java Edition player" : "Bedrock player (Xbox: " + p.username + ")";
+        $("foundSub").textContent = edition === "java" ? "Java Edition player" : "Bedrock player (gamertag: " + p.username + ")";
         $("found").hidden = false;
         say("");
       })
-      .catch(function () { say("Couldn't check the name right now. Try again in a minute.", true); });
+      .catch(function (e) {
+        if (ed !== edition) { return; }
+        tries = tries || 0;
+        if (e.message !== "busy" || tries >= 3) { say("Couldn't check the name right now. Try again in a minute.", true); return; }
+        say("The name check is busy. Trying again by itself, please wait…");
+        again = setTimeout(function () { find(null, tries + 1); }, 20000);
+      });
   }
 
   function open(i) {
@@ -604,6 +615,7 @@
   showMe();
   document.querySelectorAll(".ed").forEach(function (b) { b.addEventListener("click", function () { setEdition(b.dataset.ed); }); });
   $("findForm").addEventListener("submit", find);
+  $("username").addEventListener("input", function () { clearTimeout(again); });
   $("itsMe").addEventListener("click", function () { if (candidate) { me = candidate; saveMe(); showMe(); loadRank(); say("Signed in as " + serverName(me) + ". Pick a rank!"); } });
   $("notMe").addEventListener("click", function () { $("found").hidden = true; candidate = null; $("username").select(); });
   $("signOut").addEventListener("click", function () { me = null; saveMe(); showMe(); loadRank(); setEdition(edition); });
@@ -655,7 +667,7 @@
 })();
 </script>
 <script src="names.js?v=2"></script>
-<script src="suggest.js?v=4"></script>
+<script src="suggest.js?v=5"></script>
 <script src="../assets/choco.js?v=1"></script>
 </body>
 </html>
