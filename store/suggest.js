@@ -139,14 +139,13 @@
     b.textContent = r.name.slice(0, n); rest.appendChild(b); rest.appendChild(document.createTextNode(r.name.slice(n)));
     el.appendChild(img); el.appendChild(rest);
     if (r.tag) { var t = document.createElement("small"); t.textContent = r.tag; el.appendChild(t); }
-    if (!isBed) { // arrow to the player's skins on NameMC, which only knows Java players
-      var a = document.createElement("a");
-      a.className = "nmc"; a.textContent = "↗\uFE0E"; a.title = "Skins on NameMC"; a.tabIndex = -1;
-      a.href = "https://namemc.com/profile/" + encodeURIComponent(r.name);
-      a.target = "_blank"; a.rel = "noopener noreferrer";
-      a.setAttribute("aria-label", r.name + " on NameMC (opens a new tab)");
-      el.appendChild(a);
-    }
+    // arrow to the player's page on NameMC (Java) or mcBedrock.net (Bedrock)
+    var a = document.createElement("a"), site = isBed ? "mcBedrock.net" : "NameMC";
+    a.className = "nmc"; a.textContent = "↗\uFE0E"; a.title = (isBed ? "Profile on " : "Skins on ") + site; a.tabIndex = -1;
+    a.href = (isBed ? "https://mcbedrock.net/players/" : "https://namemc.com/profile/") + encodeURIComponent(r.name);
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", r.name + " on " + site + " (opens a new tab)");
+    el.appendChild(a);
     return el;
   }
 
@@ -241,7 +240,8 @@
   }, { passive: true });
   box.addEventListener("click", function (e) { if (e.target.closest(".nmc")) { return; } var el = e.target.closest(".nm"); if (el) { pick(+el.dataset.i); } });
   document.getElementById("itsMe").addEventListener("click", function () {
-    remember(document.getElementById("foundName").textContent.replace(/^\./, ""), bedrock());
+    var name = document.getElementById("foundName").textContent.replace(/^\./, "");
+    remember(bedrock() ? name.replace(/_/g, " ") : name, bedrock()); // the server writes a gamertag's spaces as _
   });
   document.querySelectorAll(".ed").forEach(function (b) { b.addEventListener("click", function () { render(); lookUp(); }); });
   // the list steps aside while "Is this you?" is open, and comes back after it

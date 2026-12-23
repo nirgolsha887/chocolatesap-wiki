@@ -321,11 +321,14 @@
   // the name the server uses: Bedrock players get a dot in front, spaces become _
   function serverName(p) { return p.edition === "bedrock" ? "." + p.name.replace(/ /g, "_") : p.name; }
 
-  // the arrow next to a name: the player's page on NameMC, which only knows Java players
+  // the arrow next to a name: the player's page on NameMC (Java) or mcBedrock.net (Bedrock)
   function nameMc(a, p) {
-    a.hidden = p.edition !== "java";
-    a.href = "https://namemc.com/profile/" + encodeURIComponent(p.name);
-    a.setAttribute("aria-label", p.name + " on NameMC (opens a new tab)");
+    var bed = p.edition === "bedrock", site = bed ? "mcBedrock.net" : "NameMC";
+    a.hidden = false;
+    a.href = bed ? "https://mcbedrock.net/players/" + (/^\d{10,20}$/.test(p.id) ? "xuid:" + p.id : encodeURIComponent(p.name))
+      : "https://namemc.com/profile/" + encodeURIComponent(p.name);
+    a.title = (bed ? "Profile on " : "Skins on ") + site;
+    a.setAttribute("aria-label", p.name + " on " + site + " (opens a new tab)");
   }
 
   function showMe() {
@@ -667,7 +670,7 @@
 })();
 </script>
 <script src="names.js?v=2"></script>
-<script src="suggest.js?v=5"></script>
+<script src="suggest.js?v=6"></script>
 <script src="../assets/choco.js?v=1"></script>
 </body>
 </html>
