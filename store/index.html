@@ -126,7 +126,7 @@
       <img src="../icon.png" alt="">
       <div>
         <h1>Chocolate<span class="craft">Craft</span> Store</h1>
-        <p>Ranks and Chocolate for chocolatesap.minekeep.gg</p>
+        <p>Ranks and Chocolates for chocolatesap.minekeep.gg</p>
       </div>
     </div>
     <nav class="top" aria-label="Site" data-sound><a href="../">Home</a><a href="../wiki/">Wiki</a><a href="../wiki/#vip">Rank perks</a></nav>
@@ -186,9 +186,9 @@
   <section class="ranks" id="ranks" aria-label="Ranks"></section>
   <p class="status" id="status" role="status"></p>
 
-  <h2 class="shop-title" id="goldTitle">Chocolate</h2>
-  <p class="note">Chocolate from the store goes to a separate wallet for <strong>dances and cosmetics</strong> in the Dance Shop. It can't buy gear, weapons or items,
-    so it gives no advantage in the game. You pay once, and it's added in-game within a few minutes (the next time you're online).</p>
+  <h2 class="shop-title" id="goldTitle">Chocolates</h2>
+  <p class="note">Chocolates from the store go to a separate wallet for <strong>dances and cosmetics</strong> in the Dance Shop. They can't buy gear, weapons or items,
+    so they give no advantage in the game. You pay once, and they're added in-game within a few minutes (the next time you're online).</p>
   <section class="ranks" id="gold" aria-labelledby="goldTitle"></section>
 
   <p class="note">Ranks are monthly subscriptions: tags, name colors, more Quick Buy space and, for Cocoa King, exclusive gear.
@@ -221,7 +221,7 @@
     <div class="cart-total"><span>Total</span><span id="cartTotal"></span></div>
     <div class="cart-note" id="cartNote"></div>
     <button class="btn ok" id="cartPay" type="button">✔ Go to payment</button>
-    <button class="btn ok" id="cartPay2" type="button" hidden>✔ Pay for Chocolate</button>
+    <button class="btn ok" id="cartPay2" type="button" hidden>✔ Pay for Chocolates</button>
     <button class="link-btn" id="cartMore" type="button">Keep shopping</button>
   </div>
 </div>
@@ -241,7 +241,7 @@
 
 <button class="btn cart-btn" id="cartBtn" type="button" hidden>🛒 Cart <span class="count" id="cartCount">0</span></button>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 (function () {
   var S = window.STORE || { token: "", ranks: [] };
@@ -297,7 +297,7 @@
     api("/categories?includePackages=1").then(function (j) {
       (j.data || []).forEach(function (cat) {
         (cat.packages || []).forEach(function (p) {
-          var pname = String(p.name).trim().toLowerCase().replace(/\bgold\s+/, ""); // "50 Gold Chocolate" works as "50 Chocolate"
+          var pname = String(p.name).trim().toLowerCase().replace(/\bgold\s+/, "").replace(/\bchocolates\b/, "chocolate"); // "50 Chocolates" and the old "50 Gold Chocolate" both work
           var r = ranks.find(function (x) { return x.match === pname; });
           if (r) {
             r.ident = p.ident || String(p.id);

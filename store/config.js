@@ -25,14 +25,14 @@ window.STORE = {
       perks: ["[Cocoa King] tag", "Name in red and gold, letter by letter", "60 items on Quick Buy", "Chocolate Blade and Chocolate Pick (soulbound)", "Everything from Choco MVP"] }
   ],
   // Chocolate: one-time packages. "match" is the Tebex package name without the word "gold", so
-  // "50 Chocolate" and "50 Chocolate" both work. The server gives it with
+  // "50 Chocolates" and "50 Gold Chocolate" both work. The server gives it with
   // "chocolate gold give {username} <amount>" (a separate wallet): it only buys dances/cosmetics, never gear or items.
   chocolate: [
-    { match: "50 chocolate", name: "50 Chocolate", colors: ["#F4C542", "#FFE9A8"], icon: "cookie", price: "$2.99",
-      perks: ["50 Chocolate", "Spend it on dances in the Dance Shop"] },
-    { match: "150 chocolate", name: "150 Chocolate", colors: ["#F4C542", "#FFE9A8"], icon: "bar", price: "$7.99",
-      perks: ["150 Chocolate", "Spend it on dances in the Dance Shop", "Best for a few dances"] },
-    { match: "400 chocolate", name: "400 Chocolate", colors: ["#F4C542", "#FFE9A8"], icon: "crown", price: "$17.99",
-      perks: ["400 Chocolate", "Spend it on dances in the Dance Shop", "The best value"] }
+    { match: "50 chocolate", name: "50 Chocolates", colors: ["#F4C542", "#FFE9A8"], icon: "cookie", price: "$2.99",
+      perks: ["50 Chocolates", "Spend them on dances in the Dance Shop"] },
+    { match: "150 chocolate", name: "150 Chocolates", colors: ["#F4C542", "#FFE9A8"], icon: "bar", price: "$7.99",
+      perks: ["150 Chocolates", "Spend them on dances in the Dance Shop", "Best for a few dances"] },
+    { match: "400 chocolate", name: "400 Chocolates", colors: ["#F4C542", "#FFE9A8"], icon: "crown", price: "$17.99",
+      perks: ["400 Chocolates", "Spend them on dances in the Dance Shop", "The best value"] }
   ]
 };
