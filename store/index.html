@@ -241,7 +241,7 @@
 
 <button class="btn cart-btn" id="cartBtn" type="button" hidden>🛒 Cart <span class="count" id="cartCount">0</span></button>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 (function () {
   var S = window.STORE || { token: "", ranks: [] };
@@ -320,6 +320,9 @@
   function saveMe() { try { if (me) { localStorage.setItem("chocoMe", JSON.stringify(me)); } else { localStorage.removeItem("chocoMe"); } } catch (e) { /* private mode */ } }
   // the name the server uses: Bedrock players get a dot in front, spaces become _
   function serverName(p) { return p.edition === "bedrock" ? "." + p.name.replace(/ /g, "_") : p.name; }
+  // Tebex knows a gamertag with its space, but the server writes "_" instead, so the purchase would be paid and never arrive.
+  function cantBuy(p) { return p.edition === "bedrock" && / /.test(p.name); }
+  function sorry() { say("Sorry, gamertags with a space can't buy here yet. Nothing was charged.", true); $("status").scrollIntoView({ behavior: "smooth", block: "center" }); }
 
   // the arrow next to a name: the player's page on NameMC (Java) or mcBedrock.net (Bedrock)
   function nameMc(a, p) {
@@ -422,6 +425,7 @@
   function open(i) {
     if (!me) { say("Sign in with your Minecraft name first.", true); $("username").focus(); document.getElementById("who").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (lockOf(ranks[i])) { return; }
+    if (cantBuy(me)) { sorry(); return; }
     var name = serverName(me);
     chosen = ranks[i];
     say("");
@@ -513,13 +517,14 @@
     $("cartPay2").disabled = false;
     $("cartSheet").hidden = false;
     $("cartPay").focus();
-    if (me) { prepare(serverName(me)); }
+    if (me && !cantBuy(me)) { prepare(serverName(me)); }
   }
   function closeCart() { $("cartSheet").hidden = true; }
 
   // ---------------------------------------------------------------- going to payment
   // items: [{ ident, qty }]; from: "now" (Buy now) or "cart"
   function pay(items, from, btn) {
+    if (cantBuy(me)) { close(); closeCart(); sorry(); return; }
     var name = serverName(me);
     btn.disabled = true;
     say("Taking you to payment…");

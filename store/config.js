@@ -13,7 +13,7 @@
 //        It is a public address. While it is empty, nothing is locked.
 window.STORE = {
   ranksDb: "https://chocolatecraft-ranks-default-rtdb.europe-west1.firebasedatabase.app",
-  token: "15mwz-3e539de5eb3580c5abf8bdfd7345c7f98837e5d4",
+  token: "15n0c-3f2c30361b95342b4360b12420c466d517b08ae4",
   ranks: [
     { match: "vip", name: "VIP", colors: ["#E0A21B"], icon: "cookie", price: "€7.90",
       perks: ["[VIP] tag in chat and TAB", "Gold name", "15 items on Quick Buy (instead of 5)"] },
